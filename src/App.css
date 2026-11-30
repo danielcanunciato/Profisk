@@ -455,3 +455,137 @@ body {
         transform: scale(.95) rotate(-45deg);
     }
 }
+
+/* =========================================
+   MOBILE RESPONSIVE OVERRIDES (<= 768px)
+   ========================================= */
+@media (max-width: 768px) {
+    /* PROFILE GRID */
+    .task-profiles {
+        grid-template-columns: 1fr;
+        width: 92%;
+        gap: 24px;
+        min-height: auto;
+        margin: 24px auto 60px auto;
+    }
+
+    /* PROFILE CARD
+       Remove max-height hover trap so username & task count are always visible on touchscreens */
+    .profile-template {
+        width: 100%;
+        max-width: 320px;
+        max-height: none;
+        box-sizing: border-box;
+        border-width: 6px;
+        border-radius: 30px 0;
+        padding: 16px;
+    }
+
+    .profile-icon {
+        width: 100%;
+        height: 220px;
+        box-sizing: border-box;
+        margin-bottom: 14px;
+    }
+
+    /* Disable desktop 3D tilt/expansion on mobile tap */
+    .profile-icon:hover {
+        transform: none;
+    }
+
+    .profile-template:has(.profile-icon:hover) {
+        width: 100%;
+        max-width: 320px;
+        max-height: none;
+        transform: none;
+    }
+
+    .username {
+        font-size: 1.8rem;
+        margin: 0 0 4px 0;
+        word-break: break-word;
+    }
+
+    .tasks-count {
+        font-size: 1.15rem;
+        margin: 0;
+    }
+
+    /* CREATE NEW PROFILE
+       Stack vertically instead of sliding horizontally off-screen */
+    .profile-create-new {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 320px;
+        min-height: auto;
+        padding: 12px 0;
+    }
+
+    .profile-create-new .add-new-profile {
+        width: 88px;
+        height: 88px;
+        font-size: 3.5rem;
+        margin-left: 0;
+    }
+
+    .profile-create-new .add-new-profile.active {
+        margin-left: 0;
+        margin-bottom: 16px;
+        transform: rotate(45deg);
+    }
+
+    .profile-create-new .new-profile-content {
+        width: 100%;
+        max-width: 100%;
+        max-height: 0;
+        margin-left: 0;
+        padding: 0 16px;
+        box-sizing: border-box;
+        transform: translateY(-12px);
+        transition:
+            opacity 0.35s ease,
+            max-height 0.4s ease,
+            padding 0.4s ease,
+            transform 0.4s ease,
+            display 0.4s allow-discrete;
+    }
+
+    .profile-create-new .new-profile-content.show {
+        max-width: 100%;
+        max-height: 500px;
+        margin-left: 0;
+        padding: 16px;
+        transform: translateY(0);
+    }
+
+    .profile-create-new .new-profile-content .selected-profile {
+        width: 120px;
+        height: 120px;
+    }
+
+    .profile-create-new .new-profile-content .select-profile-left {
+        margin-left: 0;
+    }
+
+    .profile-create-new .new-profile-content .select-profile-right {
+        margin-right: 0;
+    }
+
+    .profile-create-new .new-profile-content .create-profile {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    @starting-style {
+        .profile-create-new .new-profile-content.show {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            opacity: 0;
+            transform: translateY(-12px);
+        }
+    }
+}
