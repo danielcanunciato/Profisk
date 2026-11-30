@@ -3,9 +3,13 @@ import "./App.css";
 import { useState, useEffect } from "react";
 import TaskManager from "./components/TaskManager";
 
-const ProfileTemplate = ({users, userid, onLogin}) => {
+const ProfileTemplate = ({users, userid, onLogin, onProfileDelete}) => {
+
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const USERCONTENT = users.find(i=>i.id===userid);
+
+  if (!USERCONTENT) return null;
 
   const USERINFO = {
     userid: USERCONTENT.id,
@@ -14,11 +18,28 @@ const ProfileTemplate = ({users, userid, onLogin}) => {
   }
 
   const LOGIN = () => {
+    if (isDeleting) return;
     return onLogin(userid)
   }
 
+  const handleDeleteClick = () => {
+    if (isDeleting) return;
+    setIsDeleting(true);
+  };
+
+  const handleAnimationEnd = (e) => {
+    if (isDeleting && e.target === e.currentTarget) {
+      onProfileDelete(userid);
+    }
+  };
+
   return (
-      <div className="profile-template">
+        <div
+          className={`profile-template ${isDeleting ? "profile-deleting" : ""}`}
+          onAnimationEnd={handleAnimationEnd}
+        >
+
+        <button disabled={isDeleting} onClick={handleDeleteClick} className="profile-delete">X</button>
 
         <img onClick={LOGIN} src={USERINFO.profile.icon} alt="user profile icon" className="profile-icon" />
 
@@ -101,16 +122,12 @@ export default function App() {
 
 
   const handle_deletetask = (taskID) => {
+    setUserDt((prev) => ({
+      ...prev,
+      tasks: prev.tasks.filter((item) => item.id !== taskID),
+    }));
+  };
 
-    const updatedTaskArray = userData?.tasks.filter(
-      (item) => item.id!==taskID
-    )
-
-    setUserDt((prev)=>({
-        ...prev,
-        tasks: updatedTaskArray
-    }))
-  }
 
   // ================== USER RELATED FUNCTIONS ================== \\
   const handle_signoff = () => {
@@ -173,9 +190,10 @@ export default function App() {
     if (newProfileName === "") return;
 
     setShowProfileCreate(false);
+    setNewProfileName("");
 
     const newUserData = {
-      id: users.length,
+      id: Date.now(),
       profile: {
         icon: userProfiles[currentSelectedProfile][0],
         username: newProfileName,
@@ -184,6 +202,10 @@ export default function App() {
     }
 
     setUsers((prev)=>[...prev,newUserData])
+  }
+
+  const handle_deleteprofile = (profileid) => {
+    setUsers((prev)=>prev.filter((user)=>user.id!==profileid));
   }
 
   return (
@@ -223,15 +245,16 @@ export default function App() {
             <div className="task-profiles">
 
                 {
-                  users.map((_, IND)=>(
-                    <ProfileTemplate key={IND} users={users} userid={IND} onLogin={SetUserData} />
+                  users.map((user)=>(
+                    <ProfileTemplate key={user.id} users={users} userid={user.id} onLogin={SetUserData} onProfileDelete={handle_deleteprofile} />
                   ))
                 }
 
                 <div className="profile-create-new">
                   <button 
-                    className={`add-new-profile ${showProfileCreate && "active"}`}
-                  onClick={()=>{setShowProfileCreate(!showProfileCreate); setNewProfileName("");}}
+                    disabled={users.length >= 5 && true} 
+                    className={`${users.length >= 5 ? "add-new-disabled" : "add-new-profile"} ${showProfileCreate && "active"} `}
+                    onClick={()=>{setShowProfileCreate(!showProfileCreate); setNewProfileName("");}}
                     
                   >+</button>
 

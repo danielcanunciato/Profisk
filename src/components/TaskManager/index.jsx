@@ -1,6 +1,6 @@
 import "./index.css"
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TaskTemplate from "./TaskTemplate";
 
 export default function TaskManager({
@@ -46,6 +46,8 @@ export default function TaskManager({
     const onCreate = (e) => {
         e.preventDefault();
 
+        if (taskData.title.trim() === "" || taskData.desc.trim() === "") return setError("ERROR: MISSING TITLE OR DESCRIPTION");
+
         const newTaskData = {
             id: data.tasks.length,
             title: taskData.title,
@@ -56,6 +58,12 @@ export default function TaskManager({
         onTaskCreate(newTaskData)
         setTaskData({title:"",desc:""})
     }
+
+    useEffect(() => {
+    if (!error) return;
+        const timer = setTimeout(() => setError(""), 3000);
+        return () => clearTimeout(timer);
+    }, [error]);
 
     return (
         <>
@@ -79,7 +87,7 @@ export default function TaskManager({
                 {/* CREATE NEW TASK */}
                 <h1 className="create-task-title">CREATE NEW TASK</h1>
 
-                <p className="error-labeling">{error !== "" && error}</p>
+                {error && <p className="error-labeling">{error}</p>}
 
                 <section className="task-creator">
 
@@ -90,7 +98,7 @@ export default function TaskManager({
                             <textarea 
                                 id="task-title"
                                 className="task-title" 
-                                maxLength={50}
+                                maxLength={20}
                                 placeholder=" "
                                 onChange={(e) => { updateData(e.target.value, "title") }}
                                 value={taskData.title}
@@ -102,7 +110,7 @@ export default function TaskManager({
                             <textarea 
                                 id="task-desc"
                                 className="task-desc"
-                                maxLength={100}
+                                maxLength={30}
                                 placeholder=" "
                                 onChange={(e) => { updateData(e.target.value, "desc") }}
                                 value={taskData.desc}
@@ -119,9 +127,9 @@ export default function TaskManager({
 
                     {
                         data.tasks.length > 0 ? (
-                            data.tasks.map((v, _) => (
+                            data.tasks.map((v) => (
                                 <TaskTemplate 
-                                    key={_}
+                                    key={v.id}
                                     item={v}
 
                                     onConclude={onConclude}

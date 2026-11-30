@@ -29,6 +29,7 @@ body {
     max-height: 280px;
     overflow: hidden;
     transition: 1s ease;
+    position: relative;
 }
 
 .profile-icon {
@@ -315,5 +316,142 @@ body {
         margin-left: 0;
         opacity: 0;
         transform: translateX(-16px);
+    }
+}
+
+.profile-delete {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid white;
+    background: rgb(121, 20, 20);
+    box-shadow: 0 4px 0 black;
+
+    color: white;
+    font-family: "Arial Bold", sans-serif;
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.25s ease, background 0.25s ease, filter 0.25s ease;
+
+    &:hover {
+        background: rgb(200, 30, 30);
+        transform: scale(1.15) rotate(90deg);
+        filter: drop-shadow(0 0 8px rgb(255, 60, 60));
+    }
+
+    &:active {
+        transform: scale(0.95);
+    }
+}
+
+.profile-template {
+    position: relative;
+    width: 260px;
+    padding: 16px;
+    background: rgb(50, 28, 64);
+    border: 8px solid rgb(69, 14, 152);
+    border-radius: 40px 0;
+    filter: drop-shadow(0 8px 2px black);
+    perspective: 220px;
+    max-height: 280px;
+    overflow: hidden;
+    transition: 1s ease;
+
+    animation: profileCardIntro 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.task-profiles .profile-template:nth-child(1) { animation-delay: 0.05s; }
+.task-profiles .profile-template:nth-child(2) { animation-delay: 0.13s; }
+.task-profiles .profile-template:nth-child(3) { animation-delay: 0.21s; }
+.task-profiles .profile-template:nth-child(4) { animation-delay: 0.29s; }
+.task-profiles .profile-template:nth-child(5) { animation-delay: 0.37s; }
+
+@keyframes profileCardIntro {
+    0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.85) rotate(-4deg);
+        border-color: rgb(230, 1, 255);
+        box-shadow: 0 0 24px rgba(230, 1, 255, 0.75);
+    }
+    70% {
+        opacity: 1;
+        transform: translateY(-5px) scale(1.02) rotate(1deg);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+        border-color: rgb(69, 14, 152);
+        box-shadow: none;
+    }
+}
+
+.profile-template.profile-deleting {
+    pointer-events: none;
+    animation: profileDelete 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+
+.profile-template.profile-deleting {
+    pointer-events: none;
+    animation: profileDelete 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes profileDelete {
+    0% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 8px 2px black);
+    }
+    35% {
+        opacity: 0.9;
+        transform: scale(1.04) rotate(3deg);
+        border-color: rgb(255, 60, 60);
+        background: rgba(121, 20, 20, 0.85);
+        filter: drop-shadow(0 0 16px rgb(255, 40, 40));
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0) rotate(-8deg) translateY(20px);
+        border-color: rgb(255, 60, 60);
+        filter: drop-shadow(0 0 0 transparent);
+    }
+}
+
+.add-new-disabled {
+    flex-shrink: 0;
+    align-self: center;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    border: 3px solid #c42c2c;
+    background: rgba(49, 3, 68, 0.3);
+    color: #c42c2c;
+    font-size: 5rem;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.35s ease, background 0.3s ease, filter 0.3s ease;
+    margin-left: -80px;
+    transform: rotate(45deg);
+
+    &:hover {
+        background: rgb(94, 9, 9);
+        transform: scale(1.1) rotate(-45deg);
+        filter: drop-shadow(0 0 8px rgb(110, 15, 15));
+    }
+
+    &:active {
+        transform: scale(.95) rotate(-45deg);
     }
 }

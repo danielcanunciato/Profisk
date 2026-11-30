@@ -447,3 +447,44 @@
         border-width: 0;
     }
 }
+
+.error-labeling {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    margin: 0;
+    padding: 12px 28px;
+    max-width: 90vw;
+    box-sizing: border-box;
+
+    background: rgba(121, 20, 20, 0.92);
+    border: 3px solid rgb(255, 80, 80);
+    border-radius: 0 24px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), 0 0 15px rgba(255, 40, 40, 0.5);
+
+    color: white;
+    font-family: "Arial Bold", sans-serif;
+    font-size: 1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+
+    pointer-events: none; /* Doesn't block clicks underneath */
+    animation: errorDropIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes errorDropIn {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -24px) scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}

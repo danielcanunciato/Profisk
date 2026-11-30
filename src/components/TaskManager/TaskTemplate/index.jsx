@@ -10,7 +10,7 @@ export default function TaskTemplate({
 }) {
 
     const [isEditing, setIsEditing] = useState(false);
-
+    const [isDeleting, setIsDeleting] = useState(false);
     const [editData, setEditData] = useState({title:"",desc:""});
 
     const onEditData = (datatype, data) => {
@@ -28,15 +28,16 @@ export default function TaskTemplate({
         }
     }
 
-    const onItemDelete = (e) => {
-         const deleteBtn = e.target.closest(".delete-task");
-        if (!deleteBtn) return;
+    const onItemDelete = () => {
+        if (isDeleting) return;
+        setIsDeleting(true);
+    };
 
-        const taskCard = deleteBtn.closest(".task-template");
-        taskCard.classList.add("task-deleting");
-
-        return setTimeout(()=> {onDelete(item.id)}, 900);
-    }
+    const handleAnimationEnd = (e) => {
+        if (isDeleting && e.target === e.currentTarget) {
+            onDelete(item.id);
+        }
+    };
 
     const onSubmitData = (e) => {
         e.preventDefault();
@@ -47,7 +48,10 @@ export default function TaskTemplate({
     }
 
     return (
-        <div className="task-template">
+        <div 
+            className={`task-template ${isDeleting ? "task-deleting" : ""}`}
+            onAnimationEnd={handleAnimationEnd}
+        >
 
                 <div className="flex-part">
                     <div className={`task-information ${item.finished && "task-concluded"}`}>
