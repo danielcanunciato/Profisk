@@ -1,112 +1,7 @@
 import "./index.css"
 
 import { useState } from "react";
-
-const TaskTemplate = ({
-    item,
-
-    onConclude,
-    onDelete,
-    onEdit,
-
-}) => {
-
-    const [isEditing, setIsEditing] = useState(false);
-
-    const [editData, setEditData] = useState({title:"",desc:""});
-
-    const onEditData = (datatype, data) => {
-
-        if (datatype==="title"){
-            setEditData((prev)=>({
-                ...prev, title: data
-            }))
-        }
-
-        if (datatype==="desc"){
-            setEditData((prev)=>({
-                ...prev, desc: data
-            }))
-        }
-    }
-
-    const onSubmitData = (e) => {
-        e.preventDefault();
-
-        onEdit(item.id, editData);
-        setIsEditing(false);
-
-    }
-
-    return (
-        <div className="task-template">
-                <div className="flex-part">
-                    <div className="task-information">
-                    <h1 className="task-title">{item.title} {item.finished && "X"}</h1>
-                    <p className="task-description">{item.desc}</p>
-                </div>
-                
-                <div className="actions">
-                    <button disabled={isEditing} onClick={()=>{onConclude(item.id);}} className="conclude-task">
-                        finish
-                    </button>
-
-                    <button onClick={()=>setIsEditing(!isEditing)} className="edit-task">
-                        edit
-                    </button>
-
-                    <button disabled={isEditing} onClick={()=>{onDelete(item.id)}}
-                    className="delete-task">
-                        delete
-                    </button>
-                </div>
-            </div>
-
-            {
-                isEditing && (
-                    <div className="edit-data-holder">
-
-                        <h1 className="edit-data-title"> Edit info of "{item.title}" </h1>
-
-                    <form onSubmit={(e) => { onSubmitData(e) }} className="edit-data">
-                        <div className="input-group">
-                            <label htmlFor={`new-title-${item.id}`} className="new-title-label">
-                                New Title
-                            </label>
-                            <input 
-                                id={`new-title-${item.id}`}
-                                type="text"
-                                className="new-title"
-                                placeholder=" "
-                                value={editData.title}
-                                onChange={(e) => { onEditData("title", e.target.value) }}
-                            />
-                        </div>
-
-                        <div className="input-group">
-                            <label htmlFor={`new-desc-${item.id}`} className="new-desc-label">
-                                New Description
-                            </label>
-                            <input 
-                                id={`new-desc-${item.id}`}
-                                type="text"
-                                className="new-desc"
-                                placeholder=" "
-                                value={editData.desc}
-                                onChange={(e) => { onEditData("desc", e.target.value) }}
-                            />
-                        </div>
-
-                        <button className="submit">Submit Changes</button>
-                    </form>
-
-
-                    </div>
-                )
-            }
-        </div>
-    )
-}
+import TaskTemplate from "./TaskTemplate";
 
 export default function TaskManager({
         data,
@@ -122,6 +17,7 @@ export default function TaskManager({
     }){
 
     const [taskData, setTaskData] = useState({title:"", desc:""});
+    const [error, setError] = useState("");
 
     const updateData = (data, whatdata) => {
         if (!whatdata) return;
@@ -182,6 +78,8 @@ export default function TaskManager({
 
                 {/* CREATE NEW TASK */}
                 <h1 className="create-task-title">CREATE NEW TASK</h1>
+
+                <p className="error-labeling">{error !== "" && error}</p>
 
                 <section className="task-creator">
 

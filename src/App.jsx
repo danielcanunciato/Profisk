@@ -1,6 +1,6 @@
 import "./App.css";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TaskManager from "./components/TaskManager";
 
 const ProfileTemplate = ({users, userid, onLogin}) => {
@@ -37,20 +37,18 @@ const ProfileTemplate = ({users, userid, onLogin}) => {
 
 export default function App() {
 
-  const [users, setUsers] = useState([
-    {
-      id: 0,
+  const STORAGE_KEY = "USERPROFILES_DATA";
 
-      profile: {
-        icon: "/assets/profiles/icon-cat.jpg",
-        username: "ADMIN"
-      },
+  const [users, setUsers] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.error("Failed to parse saved users:", error);
+      return [];
+    }
+  });
 
-      tasks: [
-        {id:0,title:"Task Test 01",desc:"Survive 2026",finished:false}
-      ]
-    },
-  ])
 
   const [userData, setUserDt] = useState({});
 
@@ -129,7 +127,65 @@ export default function App() {
 
     setUserDt({});
   }
+
+  // ================== USER DATA ================== \\
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+  }, [users]);
   
+  // ================== PROFILES LIST ================== \\
+  const PROFILES_PATH = "/assets/profiles";
+
+  const [showProfileCreate, setShowProfileCreate] = useState(false);
+  const [newProfileName, setNewProfileName] = useState("");
+  const [currentSelectedProfile, setCurrentSelectedProfile] = useState(0);
+
+  const userProfiles = [
+    [`${PROFILES_PATH}/icon-cat.jpg`, "Star Cat"],
+    [`${PROFILES_PATH}/icon-cat-2.jpg`, "Cat & Bones"],
+    [`${PROFILES_PATH}/icon-cat-3.jpg`, "Prayeow"],
+    [`${PROFILES_PATH}/icon-cat-4.jpg`, "Starry Cat"],
+  ];
+
+  const updateSelectedProfile = (X) => {
+    // X = add or decrease
+
+    const setPFP = setCurrentSelectedProfile;
+    const current = currentSelectedProfile;
+
+    if (X===true) { // ADD
+      setPFP(current+1);
+
+      if (current >= userProfiles.length-1) {
+        setPFP(0);
+      }
+
+    } else { // DECREASE
+      setPFP(current-1);
+
+      if (current <= 0) {
+        setPFP(userProfiles.length-1);
+      }
+    }
+  }
+
+  const onNewProfileCreation = () => {
+    if (newProfileName === "") return;
+
+    setShowProfileCreate(false);
+
+    const newUserData = {
+      id: users.length,
+      profile: {
+        icon: userProfiles[currentSelectedProfile][0],
+        username: newProfileName,
+      },
+      tasks: []
+    }
+
+    setUsers((prev)=>[...prev,newUserData])
+  }
+
   return (
     <>
     
@@ -167,10 +223,43 @@ export default function App() {
             <div className="task-profiles">
 
                 {
-                  users.map((USR, IND)=>(
+                  users.map((_, IND)=>(
                     <ProfileTemplate key={IND} users={users} userid={IND} onLogin={SetUserData} />
                   ))
                 }
+
+                <div className="profile-create-new">
+                  <button 
+                    className={`add-new-profile ${showProfileCreate && "active"}`}
+                  onClick={()=>{setShowProfileCreate(!showProfileCreate); setNewProfileName("");}}
+                    
+                  >+</button>
+
+                  <div 
+                    className={`new-profile-content ${showProfileCreate && "show"}`}
+
+                  >
+                    <h1 className="create-profile-title">Create New Profile</h1>
+
+                    <img src={userProfiles[currentSelectedProfile][0]} className="selected-profile" />
+
+                    <p className="selected-pfp-name">
+                      PROFILE: {userProfiles[currentSelectedProfile][1]}
+                    </p>
+
+                    <button className="select-profile-left" onClick={()=>{updateSelectedProfile(false)}}>{`<`}</button>
+                    <button className="select-profile-right" onClick={()=>{updateSelectedProfile(true)}}>{`>`}</button>
+
+                    <input 
+                      type="text" className="profile-name" maxLength={12}
+
+                      value={newProfileName}
+                      onChange={(e)=>{setNewProfileName(e.target.value)}}
+                    />
+
+                    <button onClick={onNewProfileCreation} className="create-profile">Create Profile</button>
+                  </div>
+                </div>
 
             </div>
 

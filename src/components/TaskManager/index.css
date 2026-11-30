@@ -165,6 +165,23 @@
 }
 
 /* TASKS */
+.tasklist {
+  width: 100%;
+  height: 100%;
+  max-height: 720px;
+  margin-bottom: 120px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+@media (max-height: 600px) {
+  .tasklist {
+    overflow-y: hidden;
+  }
+}
+
 .task-template {
     width: 100%;
     margin: 20px auto;
@@ -192,16 +209,20 @@
         width: 100%;
     }
 
-    /* Side-by-side layout: Info on left, Buttons on right */
     .task-header {
         display: flex;
         justify-content: space-between;
         align-items: stretch;
     }
 
+    .task-concluded {
+        background: rgba(4, 242, 4, 0.286);
+        filter: drop-shadow(0 0 10px lime);
+    }
+
     .task-info {
         flex: 1;
-        padding: 20px 24px; /* Padding lives here so buttons can hit the card edges */
+        padding: 20px 24px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -222,7 +243,6 @@
         }
     }
 
-    /* Full-height side-by-side buttons */
     .actions {
         display: flex;
         align-items: stretch;
@@ -235,8 +255,9 @@
 
             padding: 0 20px;
             border: none;
-            border-left: 3px solid white; /* Clean vertical dividers between buttons */
-            border-radius: 0; /* Flush with the card edges */
+            border-left: 3px solid white;
+            border-bottom: 2px solid white;
+            border-radius: 0;
 
             color: white;
             text-transform: uppercase;
@@ -257,27 +278,48 @@
 
         .conclude-task {
             background: rgb(25, 135, 84);
+            transition: 1.25s ease-out;
         }
 
         .edit-task {
             background: rgba(185, 21, 255, 0.4);
+            transition: 1.25s ease-out;
         }
 
         .delete-task {
             background: rgb(121, 20, 20);
+            transition: 1.25s ease-out;
         }
     }
 
-    /* Edit Drawer below the row */
     .edit-data-holder {
-        padding: 20px 24px 24px 24px;
-        border-top: 3px solid white;
+            padding: 20px 24px 24px 24px;
+            border-top: 3px solid white;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            display: none;
+            transition: opacity 0.4s ease, max-height 0.3s ease, display 0.4s allow-discrete;
+        }
+
+        .edit-data-holder.edit-data-show {
+            display: block;
+            max-height: 260px;
+            opacity: 1;
+        }
+
+        @starting-style {
+        .edit-data-holder.edit-data-show {
+            max-height: 0;
+            opacity: 0;
+        }
     }
+
 
     .edit-data {
         display: flex;
         flex-direction: column;
-        gap: 26px; /* Extra gap to give the floating label room above each input */
+        gap: 26px;
         margin-top: 12px;
 
         .input-group {
@@ -317,7 +359,6 @@
             }
         }
 
-        /* Floats label up when input is focused OR already has text */
         .input-group:has(input:focus) label,
         .input-group:has(input:not(:placeholder-shown)) label {
             top: -20px;
@@ -347,4 +388,62 @@
         }
     }
 
+    &.task-deleting {
+        pointer-events: none;
+        animation: taskDelete 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    animation: taskSpawn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+}
+
+@keyframes taskSpawn {
+    0% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.95);
+        max-height: 0;
+        margin: 0 auto;
+        border-width: 0;
+    }
+    45% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.95);
+        max-height: 600px;
+        margin: 20px auto;
+        border-width: 4px;
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        box-shadow: 0 0 18px rgba(185, 21, 255, 0.45);
+        max-height: 600px;
+        margin: 20px auto;
+        border-width: 4px;
+    }
+}
+
+@keyframes taskDelete {
+    0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        max-height: 600px;
+        margin: 20px auto;
+        border-width: 4px;
+    }
+    45% {
+        opacity: 0;
+        transform: translateX(40px) scale(0.95);
+        background: rgba(121, 20, 20, 0.35);
+        border-color: rgb(220, 60, 60);
+        max-height: 600px;
+        margin: 20px auto;
+        border-width: 4px;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(40px) scale(0.95);
+        max-height: 0;
+        margin: 0 auto;
+        border-width: 0;
+    }
 }
